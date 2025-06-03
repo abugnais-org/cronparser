@@ -81,6 +81,20 @@ class ParserTest(unittest.TestCase):
         self.assertEqual(result['minute'], [minute for minute in range(10, 60, 2)], "should run every 2 minutes starting from 10")
         self.assertEqual(result['command'], '/test/command')
 
+    def test_parse_every_five_days(self):
+        expression = '0 0 */5 * * /test/command'
+        result = self.parser.parse(expression)
+
+        self.assertEqual(result['day of month'], [1, 6, 11, 16, 21, 26, 31], "should run every five days starting from day 1")
+        self.assertEqual(result['command'], '/test/command')
+
+    def test_parse_large_step_inclusive(self):
+        expression = '*/59 * * * * /test/command'
+        result = self.parser.parse(expression)
+
+        self.assertEqual(result['minute'], [0, 59], "should include maximum when step divides range exactly")
+        self.assertEqual(result['command'], '/test/command')
+
     def test_january_to_march(self):
         expression = '*/5 * * 1-3 * /test/command'
         result = self.parser.parse(expression)
