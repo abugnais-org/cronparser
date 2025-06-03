@@ -20,19 +20,19 @@ class StepRule(BaseRule):
 
     def parse(self, expression:str, minimum:int, maximum:int) -> List[int]:
         params = expression.split('/')
-        base = params[0]
+        base_expr = params[0]
         step = int(params[1])
 
-        if base == '*':
-            base = 0
+        if base_expr == '*':
+            base = minimum
         else:
-            base = int(base)
+            base = int(base_expr)
 
         if step > maximum:
             raise RuntimeError('invalid expression, the step `{}` cannot be larger than the maximum value `{}`'.format(step, maximum))
         if step == 0:
             raise RuntimeError('invalid expression, the step cannot be zero')
-        return [val for val in range(base, maximum, step)]
+        return [val for val in range(base, maximum + 1, step)]
 
 class ListRule(BaseRule):
     regex = '^\d+(,\d+)+$'
