@@ -1,10 +1,12 @@
 import unittest
+
 import cronparser
+
 
 class ParserTest(unittest.TestCase):
 
     parser = cronparser.Parser()
-    
+
     def test_parse_daily(self):
         expression = "0 0 * * * /test/command"
         result = self.parser.parse(expression)
@@ -45,7 +47,7 @@ class ParserTest(unittest.TestCase):
         self.assertEqual(result['day of week'], [day for day in range(7)], "should run on any day of the week")
         self.assertEqual(result['day of month'], [1], "should run on the first")
         self.assertEqual(result['hour'], [0], "should run on midnight")
-        self.assertEqual(result['minute'], [0], "should run on minute 0")
+        self.assertEqual(result['minute'], [0], "should run on midnight")
         self.assertEqual(result['month'], [month for month in range(1, 13)])
         self.assertEqual(result['command'], '/test/command')
 
@@ -56,7 +58,7 @@ class ParserTest(unittest.TestCase):
         self.assertEqual(result['day of week'], [day for day in range(7)], "should run on any day of the week")
         self.assertEqual(result['day of month'], [1], "should only run on 1st of january")
         self.assertEqual(result['hour'], [0], "should run on midnight")
-        self.assertEqual(result['minute'], [0], "should run on minute 0")
+        self.assertEqual(result['minute'], [0], "should run on midnight")
         self.assertEqual(result['month'], [1], "should run in january")
         self.assertEqual(result['command'], '/test/command')
 
@@ -102,6 +104,31 @@ class ParserTest(unittest.TestCase):
         self.assertEqual(result['month'], [1, 2, 3], "should run in months 1, 2, 3")
         self.assertEqual(result['command'], '/test/command')
 
+    def test_range_with_step(self):
+        expression = '10-30/5 * * * * /test/command'
+        result = self.parser.parse(expression)
+
+        self.assertEqual(result['minute'], [10, 15, 20, 25, 30])
+        self.assertEqual(result['command'], '/test/command')
+
+    def test_list_is_sorted(self):
+        expression = '30,5,10 * * * * /test/command'
+        result = self.parser.parse(expression)
+
+        self.assertEqual(result['minute'], [5, 10, 30])
+
+    def test_command_with_spaces(self):
+        expression = '0 0 * * * /usr/bin/find /tmp -name "*.log"'
+        result = self.parser.parse(expression)
+
+        self.assertEqual(result['command'], '/usr/bin/find /tmp -name "*.log"')
+
+    def test_error_includes_field_label(self):
+        expression = '99 0 * * * /test/command'
+        with self.assertRaises(RuntimeError) as ctx:
+            self.parser.parse(expression)
+        self.assertIn('minute', str(ctx.exception))
+
     def test_missing_command(self):
         expression = '0 0 * * 1,2'
         self.assertRaises(RuntimeError, self.parser.parse, expression)
@@ -133,7 +160,7 @@ class ParserTest(unittest.TestCase):
     def test_month_range_large_step(self):
         expression = '1-10 0 * 1-5/13 1 /test/command'
         self.assertRaises(RuntimeError, self.parser.parse, expression)
-    
+
     def test_month_large_step(self):
         expression = '1-10 0 * 1/25 1 /test/command'
         self.assertRaises(RuntimeError, self.parser.parse, expression)
@@ -149,6 +176,7 @@ class ParserTest(unittest.TestCase):
     def test_invalid_list(self):
         expression = '0 0 * * 1,4,8 /test/command'
         self.assertRaises(RuntimeError, self.parser.parse, expression)
+
 
 if __name__ == '__main__':
     unittest.main()

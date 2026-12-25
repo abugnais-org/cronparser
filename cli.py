@@ -1,10 +1,13 @@
 #!/usr/bin/python3
 
 import sys
+
 from cronparser import Parser
+
 
 def print_numlist(numlist):
     return " ".join([str(num) for num in numlist])
+
 
 def pretty_print(entry):
     print("minute       {}".format(print_numlist(entry['minute'])))
@@ -14,15 +17,24 @@ def pretty_print(entry):
     print("day of week  {}".format(print_numlist(entry['day of week'])))
     print("command      {}".format(entry['command']))
 
-if len(sys.argv) < 2:
-    print("you need to pass a crontab expression as a first parameter")
-    exit(1)
 
-args = sys.argv[1:]
-expression = " ".join(args)
+def main(argv=None):
+    if argv is None:
+        argv = sys.argv[1:]
+    if len(argv) < 1:
+        print("you need to pass a crontab expression as a first parameter")
+        return 1
 
-try:
-    entry = Parser().parse(expression)
-    pretty_print(entry)
-except RuntimeError as e:
-    print("unable to parse the expression {} an error was thrown by the parser\n{}".format(expression, e))
+    expression = " ".join(argv)
+
+    try:
+        entry = Parser().parse(expression)
+        pretty_print(entry)
+        return 0
+    except RuntimeError as e:
+        print("unable to parse the expression {} an error was thrown by the parser\n{}".format(expression, e))
+        return 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

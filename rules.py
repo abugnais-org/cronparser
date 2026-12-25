@@ -1,24 +1,25 @@
-
 import re
-from typing import List
 from abc import ABC, abstractmethod
+from typing import List
+
 
 class BaseRule(ABC):
     @abstractmethod
-    def match(self, expression:str) -> bool:
+    def match(self, expression: str) -> bool:
         pass
 
     @abstractmethod
-    def parse(self, expression:str, minimum:int, maximum:int) -> List[int]:
+    def parse(self, expression: str, minimum: int, maximum: int) -> List[int]:
         pass
 
-class StepRule(BaseRule):
-    regex = '^(\d*|\*)\/\d*$'
 
-    def match(self, expression:str) -> bool:
+class StepRule(BaseRule):
+    regex = r'^(\d*|\*)\/\d*$'
+
+    def match(self, expression: str) -> bool:
         return re.match(self.regex, expression) != None
 
-    def parse(self, expression:str, minimum:int, maximum:int) -> List[int]:
+    def parse(self, expression: str, minimum: int, maximum: int) -> List[int]:
         params = expression.split('/')
         base_expr = params[0]
         step = int(params[1])
@@ -34,51 +35,55 @@ class StepRule(BaseRule):
             raise RuntimeError('invalid expression, the step cannot be zero')
         return [val for val in range(base, maximum + 1, step)]
 
-class ListRule(BaseRule):
-    regex = '^\d+(,\d+)+$'
 
-    def match(self, expression:str) -> bool:
+class ListRule(BaseRule):
+    regex = r'^\d+(,\d+)+$'
+
+    def match(self, expression: str) -> bool:
         return re.match(self.regex, expression) != None
 
-    def parse(self, expression:str, minimum:int, maximum:int) -> List[int]:
+    def parse(self, expression: str, minimum: int, maximum: int) -> List[int]:
         params = [int(param) for param in expression.split(',')]
         for param in params:
             if param > maximum:
-                raise RuntimeError('invalid list values eleement `{}` is greater than maximum value `{}`'.format(param, maximum))
+                raise RuntimeError('invalid list values element `{}` is greater than maximum value `{}`'.format(param, maximum))
             if param < minimum:
-                raise RuntimeError('invalid list values eleement `{}` is less than minimum value `{}`'.format(param, minimum))
+                raise RuntimeError('invalid list values element `{}` is less than minimum value `{}`'.format(param, minimum))
         return sorted(params)
 
+
 class WildCardRule(BaseRule):
-    def match(self, expression:str) -> bool:
+    def match(self, expression: str) -> bool:
         return expression == '*'
 
-    def parse(self, expression:str, minimum:int, maximum:int) -> List[int]:
+    def parse(self, expression: str, minimum: int, maximum: int) -> List[int]:
         return [value for value in range(minimum, maximum + 1)]
 
-class LiteralRule(BaseRule):
-    regex = '^\d*$'
 
-    def match(self, expression:str) -> bool:
+class LiteralRule(BaseRule):
+    regex = r'^\d*$'
+
+    def match(self, expression: str) -> bool:
         return re.match(self.regex, expression) != None
 
-    def parse(self, expression:str, minimum:int, maximum:int) -> List[int]:
+    def parse(self, expression: str, minimum: int, maximum: int) -> List[int]:
         value = int(expression)
-        if  value > maximum:
+        if value > maximum:
             raise RuntimeError("invalid value `{}` cannot be greater than the maximum allowed value `{}`".format(value, maximum))
-        
+
         if value < minimum:
             raise RuntimeError("invalid value `{}` cannot be less than the minimum allowed value `{}`".format(value, minimum))
         return [value]
 
-class RangeRule(BaseRule):
-    regex = '^\d*\-\d*(\/\d*)?$'
 
-    def match(self, expression:str) -> bool:
+class RangeRule(BaseRule):
+    regex = r'^\d*\-\d*(\/\d*)?$'
+
+    def match(self, expression: str) -> bool:
         return re.match(self.regex, expression) != None
 
-    def parse(self, expression:str, minimum:int, maximum:int) -> List[int]:
-        params = re.compile('[\-\/]').split(expression)
+    def parse(self, expression: str, minimum: int, maximum: int) -> List[int]:
+        params = re.compile(r'[\-\/]').split(expression)
         start = int(params[0])
         end = int(params[1])
         step = int(params[2]) if len(params) == 3 else 1
@@ -95,9 +100,10 @@ class RangeRule(BaseRule):
             raise RuntimeError('invalid expression end of the range {} is greater than the maximum allowed value {}'.format(end, maximum))
         return [v for v in range(start, end + 1, step)]
 
+
 class DefaultRule(BaseRule):
     def match(self, expression):
         return True
 
-    def parse(self, expression:str, minimum:int, maximum:int) -> List[int]:
+    def parse(self, expression: str, minimum: int, maximum: int) -> List[int]:
         raise RuntimeError('none of the rules were matched for expression {}'.format(expression))
