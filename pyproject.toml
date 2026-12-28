@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cronparser"
+version = "0.1.0"
+description = "Cron expression parser written in Python with no third-party dependencies"
+readme = "README.md"
+license = {text = "GPL-3.0-or-later"}
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+cronparser = "cli:main"
+
+[project.urls]
+Repository = "https://github.com/abugnais/cronparser"
+
+[tool.setuptools]
+py-modules = ["cronparser", "rules", "cli"]
