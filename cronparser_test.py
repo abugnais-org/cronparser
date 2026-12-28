@@ -218,6 +218,17 @@ class ParserTest(unittest.TestCase):
     def test_non_string_expression(self):
         self.assertRaises(RuntimeError, self.parser.parse, 123)
 
+    def test_list_with_ranges_and_steps(self):
+        self.assertEqual(self.parser.parse('1-3,5 * * * * /cmd')['minute'], [1, 2, 3, 5])
+        self.assertEqual(self.parser.parse('1-5/2,10 * * * * /cmd')['minute'], [1, 3, 5, 10])
+        self.assertEqual(self.parser.parse('1,*/20 * * * * /cmd')['minute'], [0, 1, 20, 40])
+        self.assertEqual(self.parser.parse('0 0 * * 1,3-5 /cmd')['day of week'], [1, 3, 4, 5])
+
+    def test_list_rejects_empty_or_invalid_elements(self):
+        for expr in ['1,,2 * * * * /cmd', ',1 * * * * /cmd', '1, * * * * /cmd', '1,foo * * * * /cmd']:
+            with self.subTest(expr=expr):
+                self.assertRaises(RuntimeError, self.parser.parse, expr)
+
 
 if __name__ == '__main__':
     unittest.main()

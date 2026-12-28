@@ -39,19 +39,21 @@ class StepRule(BaseRule):
 
 
 class ListRule(BaseRule):
-    regex = r'^[0-9]+(,[0-9]+)+\Z'
+    def __init__(self, sub_rules=None):
+        self.sub_rules = sub_rules
 
     def match(self, expression: str) -> bool:
-        return re.match(self.regex, expression) is not None
+        return ',' in expression and not any(ch.isspace() for ch in expression)
 
     def parse(self, expression: str, minimum: int, maximum: int) -> List[int]:
-        params = [int(param) for param in expression.split(',')]
-        for param in params:
-            if param > maximum:
-                raise RuntimeError('invalid list values element `{}` is greater than maximum value `{}`'.format(param, maximum))
-            if param < minimum:
-                raise RuntimeError('invalid list values element `{}` is less than minimum value `{}`'.format(param, minimum))
-        return sorted(set(params))
+        sub_rules = self.sub_rules or [LiteralRule(), WildCardRule(), StepRule(), RangeRule(), DefaultRule()]
+        values = []
+        for part in expression.split(','):
+            if not part:
+                raise RuntimeError('invalid list expression `{}` contains an empty element'.format(expression))
+            rule = next(filter(lambda r: r.match(part), sub_rules))
+            values.extend(rule.parse(part, minimum, maximum))
+        return sorted(set(values))
 
 
 class WildCardRule(BaseRule):
