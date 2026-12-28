@@ -1,6 +1,5 @@
 import re
 from abc import ABC, abstractmethod
-from typing import List
 
 
 class BaseRule(ABC):
@@ -9,7 +8,7 @@ class BaseRule(ABC):
         pass
 
     @abstractmethod
-    def parse(self, expression: str, minimum: int, maximum: int) -> List[int]:
+    def parse(self, expression: str, minimum: int, maximum: int) -> list[int]:
         pass
 
 
@@ -19,7 +18,7 @@ class StepRule(BaseRule):
     def match(self, expression: str) -> bool:
         return re.match(self.regex, expression) is not None
 
-    def parse(self, expression: str, minimum: int, maximum: int) -> List[int]:
+    def parse(self, expression: str, minimum: int, maximum: int) -> list[int]:
         params = expression.split('/')
         base_expr = params[0]
         step = int(params[1])
@@ -45,7 +44,7 @@ class ListRule(BaseRule):
     def match(self, expression: str) -> bool:
         return ',' in expression and not any(ch.isspace() for ch in expression)
 
-    def parse(self, expression: str, minimum: int, maximum: int) -> List[int]:
+    def parse(self, expression: str, minimum: int, maximum: int) -> list[int]:
         sub_rules = self.sub_rules or [LiteralRule(), WildCardRule(), StepRule(), RangeRule(), DefaultRule()]
         values = []
         for part in expression.split(','):
@@ -60,7 +59,7 @@ class WildCardRule(BaseRule):
     def match(self, expression: str) -> bool:
         return expression == '*'
 
-    def parse(self, expression: str, minimum: int, maximum: int) -> List[int]:
+    def parse(self, expression: str, minimum: int, maximum: int) -> list[int]:
         return [value for value in range(minimum, maximum + 1)]
 
 
@@ -70,7 +69,7 @@ class LiteralRule(BaseRule):
     def match(self, expression: str) -> bool:
         return re.match(self.regex, expression) is not None
 
-    def parse(self, expression: str, minimum: int, maximum: int) -> List[int]:
+    def parse(self, expression: str, minimum: int, maximum: int) -> list[int]:
         value = int(expression)
         if value > maximum:
             raise RuntimeError("invalid value `{}` cannot be greater than the maximum allowed value `{}`".format(value, maximum))
@@ -86,7 +85,7 @@ class RangeRule(BaseRule):
     def match(self, expression: str) -> bool:
         return re.match(self.regex, expression) is not None
 
-    def parse(self, expression: str, minimum: int, maximum: int) -> List[int]:
+    def parse(self, expression: str, minimum: int, maximum: int) -> list[int]:
         params = re.compile(r'[\-\/]').split(expression)
         start = int(params[0])
         end = int(params[1])
@@ -107,5 +106,5 @@ class DefaultRule(BaseRule):
     def match(self, expression):
         return True
 
-    def parse(self, expression: str, minimum: int, maximum: int) -> List[int]:
+    def parse(self, expression: str, minimum: int, maximum: int) -> list[int]:
         raise RuntimeError('none of the rules were matched for expression {}'.format(expression))
