@@ -9,23 +9,25 @@ Cron Expression Parser Written In Python
 ```bash
 git clone https://github.com/abugnais/cronparser.git
 cd cronparser
+pip install .
 ```
-No third-party dependencies — only the Python standard library.
+No third-party dependencies — only the Python standard library. You can also run `python3 cli.py` directly without installing.
 
-**Note**: This was tested against Python 3.10, 3.11, 3.12, 3.13 (older versions may work but are not covered by CI).
+**Note**: This requires Python 3.10+ (tested on 3.10, 3.11, 3.12, 3.13 in CI).
 
 ## Run tests
 ```bash
-python3 cronparser_test.py
-python3 cli_test.py
+python3 -m unittest cronparser_test cli_test
 ```
 Test expressions were generated using https://crontab.guru
 
 ## Usage
 
 ### CLI
-Pass the cron expression as a parameter to the cli.py script, and make sure to surround the expression parameter with quotes:
+Pass the cron expression as a quoted parameter:
 ```bash
+cronparser "*/15 0 1,15 * 1-5 /usr/bin/find"
+# or without installing:
 python3 cli.py "*/15 0 1,15 * 1-5 /usr/bin/find"
 ```
 
@@ -39,6 +41,8 @@ day of week  1 2 3 4 5
 command      /usr/bin/find
 ```
 
+Errors are written to `stderr` with exit code `1`.
+
 ### Python
 
 ```python
@@ -47,6 +51,18 @@ expression = "*/15 0 1,15 * 1-5 /usr/bin/find"
 result = Parser().parse(expression)
 # result is a dict with keys: minute, hour, day of month, month, day of week, command
 ```
+
+## Supported syntax
+- **Literals**: `5`, `0`
+- **Wildcards**: `*`
+- **Steps**: `*/15`, `10/2`
+- **Ranges**: `1-5`, `10-30/5`
+- **Lists** (including ranges and steps): `1,15`, `1-3,5`, `1,*/20`, `1-5/2,10` (deduplicated and sorted)
+- **Day of week `7`**: accepted as an alias for Sunday (`0`)
+- **Named months and weekdays** (case-insensitive): `JAN`–`DEC`, `SUN`–`SAT` (e.g. `JAN-MAR`, `MON,wed,FRI`)
+- **Predefined macros** (case-insensitive): `@yearly`, `@annually`, `@monthly`, `@weekly`, `@daily`, `@midnight`, `@hourly` (e.g. `@daily /usr/bin/backup`)
+
+Internal whitespace inside commands is preserved (e.g. `echo   hi`).
 
 ## Large step values
 When a step value exceeds the field's maximum (matching standard cron / crontab.guru semantics), evaluation starts at the range start (or field minimum for `*`) and produces only the values that fall within the range:
