@@ -1,1 +1,1 @@
-typing
+# No third-party dependencies required

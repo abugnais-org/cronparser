@@ -177,6 +177,41 @@ class ParserTest(unittest.TestCase):
         expression = '0 0 * * 1,4,8 /test/command'
         self.assertRaises(RuntimeError, self.parser.parse, expression)
 
+    def test_malformed_step_expressions_raise_runtime_error(self):
+        for expr in ['/5 * * * * /cmd', '*/ * * * * /cmd', '5/ * * * * /cmd', '/ * * * * /cmd']:
+            with self.subTest(expr=expr):
+                self.assertRaises(RuntimeError, self.parser.parse, expr)
+
+    def test_malformed_range_expressions_raise_runtime_error(self):
+        for expr in ['- * * * * /cmd', '1- * * * * /cmd', '-5 * * * * /cmd', '1-5/ * * * * /cmd']:
+            with self.subTest(expr=expr):
+                self.assertRaises(RuntimeError, self.parser.parse, expr)
+
+    def test_step_base_out_of_bounds(self):
+        for expr in ['99/5 * * * * /cmd', '0 0 0/2 * * /cmd', '0 0 * 0/2 * /cmd']:
+            with self.subTest(expr=expr):
+                self.assertRaises(RuntimeError, self.parser.parse, expr)
+
+    def test_literal_rule_rejects_empty_and_trailing_newline(self):
+        from rules import ListRule, LiteralRule, RangeRule, StepRule
+        self.assertFalse(LiteralRule().match(''))
+        self.assertFalse(LiteralRule().match('5\n'))
+        self.assertFalse(StepRule().match('*/5\n'))
+        self.assertFalse(RangeRule().match('1-5\n'))
+        self.assertFalse(ListRule().match('1,2\n'))
+        self.assertFalse(LiteralRule().match('٥'))
+
+    def test_list_deduplicates_values(self):
+        result = self.parser.parse('5,5,10 * * * * /test/command')
+        self.assertEqual(result['minute'], [5, 10])
+
+    def test_command_preserves_internal_whitespace(self):
+        result = self.parser.parse('0 0 * * * echo   a\tb')
+        self.assertEqual(result['command'], 'echo   a\tb')
+
+    def test_non_string_expression(self):
+        self.assertRaises(RuntimeError, self.parser.parse, 123)
+
 
 if __name__ == '__main__':
     unittest.main()

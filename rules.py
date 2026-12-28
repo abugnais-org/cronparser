@@ -14,10 +14,10 @@ class BaseRule(ABC):
 
 
 class StepRule(BaseRule):
-    regex = r'^(\d*|\*)\/\d*$'
+    regex = r'^([0-9]+|\*)/[0-9]+\Z'
 
     def match(self, expression: str) -> bool:
-        return re.match(self.regex, expression) != None
+        return re.match(self.regex, expression) is not None
 
     def parse(self, expression: str, minimum: int, maximum: int) -> List[int]:
         params = expression.split('/')
@@ -28,6 +28,10 @@ class StepRule(BaseRule):
             base = minimum
         else:
             base = int(base_expr)
+            if base > maximum:
+                raise RuntimeError('invalid value `{}` cannot be greater than the maximum allowed value `{}`'.format(base, maximum))
+            if base < minimum:
+                raise RuntimeError('invalid value `{}` cannot be less than the minimum allowed value `{}`'.format(base, minimum))
 
         if step > maximum:
             raise RuntimeError('invalid expression, the step `{}` cannot be larger than the maximum value `{}`'.format(step, maximum))
@@ -37,10 +41,10 @@ class StepRule(BaseRule):
 
 
 class ListRule(BaseRule):
-    regex = r'^\d+(,\d+)+$'
+    regex = r'^[0-9]+(,[0-9]+)+\Z'
 
     def match(self, expression: str) -> bool:
-        return re.match(self.regex, expression) != None
+        return re.match(self.regex, expression) is not None
 
     def parse(self, expression: str, minimum: int, maximum: int) -> List[int]:
         params = [int(param) for param in expression.split(',')]
@@ -49,7 +53,7 @@ class ListRule(BaseRule):
                 raise RuntimeError('invalid list values element `{}` is greater than maximum value `{}`'.format(param, maximum))
             if param < minimum:
                 raise RuntimeError('invalid list values element `{}` is less than minimum value `{}`'.format(param, minimum))
-        return sorted(params)
+        return sorted(set(params))
 
 
 class WildCardRule(BaseRule):
@@ -61,10 +65,10 @@ class WildCardRule(BaseRule):
 
 
 class LiteralRule(BaseRule):
-    regex = r'^\d*$'
+    regex = r'^[0-9]+\Z'
 
     def match(self, expression: str) -> bool:
-        return re.match(self.regex, expression) != None
+        return re.match(self.regex, expression) is not None
 
     def parse(self, expression: str, minimum: int, maximum: int) -> List[int]:
         value = int(expression)
@@ -77,10 +81,10 @@ class LiteralRule(BaseRule):
 
 
 class RangeRule(BaseRule):
-    regex = r'^\d*\-\d*(\/\d*)?$'
+    regex = r'^[0-9]+-[0-9]+(/[0-9]+)?\Z'
 
     def match(self, expression: str) -> bool:
-        return re.match(self.regex, expression) != None
+        return re.match(self.regex, expression) is not None
 
     def parse(self, expression: str, minimum: int, maximum: int) -> List[int]:
         params = re.compile(r'[\-\/]').split(expression)

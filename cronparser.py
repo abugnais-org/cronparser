@@ -18,13 +18,15 @@ class Parser(object):
     def parse(self, expression: str) -> dict:
         if expression is None:
             raise RuntimeError("expression cannot be None!")
+        if not isinstance(expression, str):
+            raise RuntimeError("expression must be a string!")
 
-        tokens = re.compile(r"\s+").split(expression.strip())
+        tokens = re.split(r"\s+", expression.strip(), maxsplit=5)
 
         if len(tokens) < 6:
             raise RuntimeError("invalid expression '{}' it needs to have at least 6 space separated values".format(expression))
 
-        entry = {'command': " ".join(tokens[5:])}
+        entry = {'command': tokens[5]}
         tokens = tokens[:5]
 
         for index, token in enumerate(tokens):
