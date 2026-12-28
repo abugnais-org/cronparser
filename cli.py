@@ -22,7 +22,7 @@ def main(argv=None):
     if argv is None:
         argv = sys.argv[1:]
     if len(argv) < 1:
-        print("you need to pass a crontab expression as a first parameter")
+        print("you need to pass a crontab expression as a first parameter", file=sys.stderr)
         return 1
 
     expression = " ".join(argv)
@@ -32,7 +32,7 @@ def main(argv=None):
         pretty_print(entry)
         return 0
     except RuntimeError as e:
-        print("unable to parse the expression {} an error was thrown by the parser\n{}".format(expression, e))
+        print("unable to parse the expression {} an error was thrown by the parser\n{}".format(expression, e), file=sys.stderr)
         return 1
 
 
