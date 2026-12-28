@@ -229,6 +229,13 @@ class ParserTest(unittest.TestCase):
             with self.subTest(expr=expr):
                 self.assertRaises(RuntimeError, self.parser.parse, expr)
 
+    def test_day_of_week_seven_is_sunday(self):
+        self.assertEqual(self.parser.parse('0 0 * * 7 /cmd')['day of week'], [0])
+        self.assertEqual(self.parser.parse('0 0 * * 5-7 /cmd')['day of week'], [0, 5, 6])
+        self.assertEqual(self.parser.parse('0 0 * * 0,7 /cmd')['day of week'], [0])
+        self.assertEqual(self.parser.parse('0 0 * * * /cmd')['day of week'], [0, 1, 2, 3, 4, 5, 6])
+        self.assertRaises(RuntimeError, self.parser.parse, '0 0 * * 8 /cmd')
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -12,7 +12,7 @@ class Parser(object):
         {'label': 'hour', 'min': 0, 'max': 23},
         {'label': 'day of month', 'min': 1, 'max': 31},
         {'label': 'month', 'min': 1, 'max': 12},
-        {'label': 'day of week', 'min': 0, 'max': 6}
+        {'label': 'day of week', 'min': 0, 'max': 7, 'aliases': {7: 0}}
     ]
 
     def parse(self, expression: str) -> dict:
@@ -30,13 +30,18 @@ class Parser(object):
         tokens = tokens[:5]
 
         for index, token in enumerate(tokens):
-            label = self.tokens_properties[index]['label']
-            minimum = self.tokens_properties[index]['min']
-            maximum = self.tokens_properties[index]['max']
+            prop = self.tokens_properties[index]
+            label = prop['label']
+            minimum = prop['min']
+            maximum = prop['max']
 
             try:
                 rule = next(filter(lambda rule: rule.match(token), self.rules))
-                entry[label] = rule.parse(token, minimum, maximum)
+                values = rule.parse(token, minimum, maximum)
+                if 'aliases' in prop:
+                    aliases = prop['aliases']
+                    values = sorted({aliases.get(v, v) for v in values})
+                entry[label] = values
             except RuntimeError as e:
                 raise RuntimeError('error while parsing `{}` with value `{}` and position `{}`, {}'.format(label, token, index, e))
         return entry
