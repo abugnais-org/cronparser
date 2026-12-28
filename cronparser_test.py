@@ -176,7 +176,7 @@ class ParserTest(unittest.TestCase):
         self.assertRaises(RuntimeError, self.parser.parse, expression)
 
     def test_norule_matched(self):
-        expression = '0 0 * * sun-mon /test/command'
+        expression = '0 0 * * foo-bar /test/command'
         self.assertRaises(RuntimeError, self.parser.parse, expression)
 
     def test_invalid_list(self):
@@ -235,6 +235,23 @@ class ParserTest(unittest.TestCase):
         self.assertEqual(self.parser.parse('0 0 * * 0,7 /cmd')['day of week'], [0])
         self.assertEqual(self.parser.parse('0 0 * * * /cmd')['day of week'], [0, 1, 2, 3, 4, 5, 6])
         self.assertRaises(RuntimeError, self.parser.parse, '0 0 * * 8 /cmd')
+
+    def test_named_months_and_weekdays(self):
+        self.assertEqual(self.parser.parse('0 0 * JAN * /cmd')['month'], [1])
+        self.assertEqual(self.parser.parse('0 0 * jan-mar * /cmd')['month'], [1, 2, 3])
+        self.assertEqual(self.parser.parse('0 0 * JAN-DEC/3 * /cmd')['month'], [1, 4, 7, 10])
+        self.assertEqual(self.parser.parse('0 0 * * sun-mon /cmd')['day of week'], [0, 1])
+        self.assertEqual(self.parser.parse('0 0 * * MON,wed,FRI /cmd')['day of week'], [1, 3, 5])
+        self.assertEqual(self.parser.parse('0 0 * * TUE-THU,SAT /cmd')['day of week'], [2, 3, 4, 6])
+        for expr in [
+            'JAN 0 * * * /cmd',
+            '0 0 * MON * /cmd',
+            '0 0 * * JAN /cmd',
+            '0 0 * * MONDAY /cmd',
+            '0 0 * JANUARY * /cmd',
+        ]:
+            with self.subTest(expr=expr):
+                self.assertRaises(RuntimeError, self.parser.parse, expr)
 
 
 if __name__ == '__main__':
