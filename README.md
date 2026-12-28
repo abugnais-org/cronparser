@@ -48,18 +48,11 @@ result = Parser().parse(expression)
 # result is a dict with keys: minute, hour, day of month, month, day of week, command
 ```
 
-## Known issue/Corner case
-In the case where the step expression is combined with either a literal or a range of values like this example:
-```
-* * * * 1-5/20 /usr/bin/find
-```
-Or this example:
-```
-* * * * */20 /usr/bin/find
-```
-Note that 20 is larger than the maximum value for the day of the week which is 6. Although this expression is valid in most crontab implementations, it is quite tricky to represent as a list of values, therefore the parser currently raises a `RuntimeError` in such cases until a solid and predictable solution is implemented.
+## Large step values
+When a step value exceeds the field's maximum (matching standard cron / crontab.guru semantics), evaluation starts at the range start (or field minimum for `*`) and produces only the values that fall within the range:
+- `* * * * */20 /usr/bin/find` produces day of week `[0]`
+- `* * * * 1-5/20 /usr/bin/find` produces day of week `[1]`
+- `1-10 0 * 1-5/13 1 /usr/bin/find` produces month `[1]`
+- `1-10 0 * 1/25 1 /usr/bin/find` produces month `[1]`
 
-For now the current behaviour for such cases is represented in test cases
-[test_month_range_large_step](https://github.com/abugnais/cronparser/blob/master/cronparser_test.py#L160)
-and
-[test_month_large_step](https://github.com/abugnais/cronparser/blob/master/cronparser_test.py#L164).
+Step value `0` is still rejected with a `RuntimeError`.

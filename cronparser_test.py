@@ -159,11 +159,17 @@ class ParserTest(unittest.TestCase):
 
     def test_month_range_large_step(self):
         expression = '1-10 0 * 1-5/13 1 /test/command'
-        self.assertRaises(RuntimeError, self.parser.parse, expression)
+        result = self.parser.parse(expression)
+        self.assertEqual(result['month'], [1])
 
     def test_month_large_step(self):
         expression = '1-10 0 * 1/25 1 /test/command'
-        self.assertRaises(RuntimeError, self.parser.parse, expression)
+        result = self.parser.parse(expression)
+        self.assertEqual(result['month'], [1])
+
+    def test_day_of_week_large_steps(self):
+        self.assertEqual(self.parser.parse('* * * * */20 /test/command')['day of week'], [0])
+        self.assertEqual(self.parser.parse('* * * * 1-5/20 /test/command')['day of week'], [1])
 
     def test_month_range_zero_step(self):
         expression = '* * * 1-5/0 1 /test/command'

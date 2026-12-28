@@ -33,8 +33,6 @@ class StepRule(BaseRule):
             if base < minimum:
                 raise RuntimeError('invalid value `{}` cannot be less than the minimum allowed value `{}`'.format(base, minimum))
 
-        if step > maximum:
-            raise RuntimeError('invalid expression, the step `{}` cannot be larger than the maximum value `{}`'.format(step, maximum))
         if step == 0:
             raise RuntimeError('invalid expression, the step cannot be zero')
         return [val for val in range(base, maximum + 1, step)]
@@ -92,8 +90,6 @@ class RangeRule(BaseRule):
         end = int(params[1])
         step = int(params[2]) if len(params) == 3 else 1
 
-        if step > maximum:
-            raise RuntimeError('invalid expression, the step `{}` cannot be larger than the maximum value `{}`'.format(step, maximum))
         if step == 0:
             raise RuntimeError('invalid expression, the step cannot be zero')
         if start > end:
