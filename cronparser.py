@@ -1,7 +1,9 @@
 import re
+from dataclasses import dataclass, field
+from typing import Any
 
-from rules import (DefaultRule, ListRule, LiteralRule, RangeRule, StepRule,
-                   WildCardRule)
+from rules import (BaseRule, DefaultRule, ListRule, LiteralRule, RangeRule,
+                   StepRule, WildCardRule)
 
 
 MONTH_NAMES = {
@@ -25,15 +27,24 @@ MACROS = {
 }
 
 
-class Parser(object):
-    rules = [LiteralRule(), WildCardRule(), StepRule(), RangeRule(), ListRule(), DefaultRule()]
+@dataclass(frozen=True)
+class FieldSpec:
+    label: str
+    min: int
+    max: int
+    aliases: dict[int, int] = field(default_factory=dict)
+    names: dict[str, int] = field(default_factory=dict)
 
-    tokens_properties = [
-        {'label': 'minute', 'min': 0, 'max': 59},
-        {'label': 'hour', 'min': 0, 'max': 23},
-        {'label': 'day of month', 'min': 1, 'max': 31},
-        {'label': 'month', 'min': 1, 'max': 12, 'names': MONTH_NAMES},
-        {'label': 'day of week', 'min': 0, 'max': 7, 'aliases': {7: 0}, 'names': DAY_OF_WEEK_NAMES}
+
+class Parser:
+    rules: list[BaseRule] = [LiteralRule(), WildCardRule(), StepRule(), RangeRule(), ListRule(), DefaultRule()]
+
+    tokens_properties: list[FieldSpec] = [
+        FieldSpec(label='minute', min=0, max=59),
+        FieldSpec(label='hour', min=0, max=23),
+        FieldSpec(label='day of month', min=1, max=31),
+        FieldSpec(label='month', min=1, max=12, names=MONTH_NAMES),
+        FieldSpec(label='day of week', min=0, max=7, aliases={7: 0}, names=DAY_OF_WEEK_NAMES),
     ]
 
     def parse(self, expression: str) -> dict:
@@ -57,19 +68,19 @@ class Parser(object):
         if len(tokens) < 6:
             raise RuntimeError("invalid expression '{}' it needs to have at least 6 space separated values".format(expression))
 
-        entry = {'command': tokens[5]}
+        entry: dict[str, Any] = {'command': tokens[5]}
         tokens = tokens[:5]
 
         for index, token in enumerate(tokens):
             prop = self.tokens_properties[index]
-            label = prop['label']
-            minimum = prop['min']
-            maximum = prop['max']
+            label = prop.label
+            minimum = prop.min
+            maximum = prop.max
 
             try:
                 normalized = token
-                if 'names' in prop:
-                    names = prop['names']
+                if prop.names:
+                    names = prop.names
                     normalized = re.sub(
                         r'[A-Za-z]+',
                         lambda m: str(names.get(m.group(0).upper(), m.group(0))),
@@ -77,8 +88,8 @@ class Parser(object):
                     )
                 rule = next(filter(lambda rule: rule.match(normalized), self.rules))
                 values = rule.parse(normalized, minimum, maximum)
-                if 'aliases' in prop:
-                    aliases = prop['aliases']
+                if prop.aliases:
+                    aliases = prop.aliases
                     values = sorted({aliases.get(v, v) for v in values})
                 entry[label] = values
             except RuntimeError as e:

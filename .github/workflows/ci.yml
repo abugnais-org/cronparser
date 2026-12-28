@@ -33,3 +33,17 @@ jobs:
         with:
           files: coverage.xml
           fail_ci_if_error: false
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install linters
+        run: python3 -m pip install ruff mypy
+      - name: Run ruff
+        run: ruff check .
+      - name: Run mypy
+        run: mypy cronparser.py rules.py cli.py
