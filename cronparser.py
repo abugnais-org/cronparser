@@ -1,9 +1,16 @@
 import re
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, ClassVar
 
-from rules import (BaseRule, DefaultRule, ListRule, LiteralRule, RangeRule,
-                   StepRule, WildCardRule)
+from rules import (
+    BaseRule,
+    DefaultRule,
+    ListRule,
+    LiteralRule,
+    RangeRule,
+    StepRule,
+    WildCardRule,
+)
 
 
 MONTH_NAMES = {
@@ -36,10 +43,25 @@ class FieldSpec:
     names: dict[str, int] = field(default_factory=dict)
 
 
-class Parser:
-    rules: list[BaseRule] = [LiteralRule(), WildCardRule(), StepRule(), RangeRule(), ListRule(), DefaultRule()]
+def _substitute_names(token: str, names: dict[str, int]) -> str:
+    return re.sub(
+        r'[A-Za-z]+',
+        lambda m: str(names.get(m.group(0).upper(), m.group(0))),
+        token,
+    )
 
-    tokens_properties: list[FieldSpec] = [
+
+class Parser:
+    rules: ClassVar[list[BaseRule]] = [
+        LiteralRule(),
+        WildCardRule(),
+        StepRule(),
+        RangeRule(),
+        ListRule(),
+        DefaultRule(),
+    ]
+
+    tokens_properties: ClassVar[list[FieldSpec]] = [
         FieldSpec(label='minute', min=0, max=59),
         FieldSpec(label='hour', min=0, max=23),
         FieldSpec(label='day of month', min=1, max=31),
@@ -51,22 +73,22 @@ class Parser:
         if expression is None:
             raise RuntimeError("expression cannot be None!")
         if not isinstance(expression, str):
-            raise RuntimeError("expression must be a string!")
+            raise RuntimeError("expression must be a string!")  # noqa: TRY004
 
         stripped = expression.strip()
         if stripped.startswith('@'):
             parts = re.split(r"\s+", stripped, maxsplit=1)
             if len(parts) < 2:
-                raise RuntimeError("invalid expression '{}' it needs to include a command".format(expression))
+                raise RuntimeError(f"invalid expression '{expression}' it needs to include a command")
             macro = parts[0].lower()
             if macro not in MACROS:
-                raise RuntimeError("unknown cron macro '{}'".format(parts[0]))
-            return self.parse("{} {}".format(MACROS[macro], parts[1]))
+                raise RuntimeError(f"unknown cron macro '{parts[0]}'")
+            return self.parse(f"{MACROS[macro]} {parts[1]}")
 
         tokens = re.split(r"\s+", stripped, maxsplit=5)
 
         if len(tokens) < 6:
-            raise RuntimeError("invalid expression '{}' it needs to have at least 6 space separated values".format(expression))
+            raise RuntimeError(f"invalid expression '{expression}' it needs to have at least 6 space separated values")
 
         entry: dict[str, Any] = {'command': tokens[5]}
         tokens = tokens[:5]
@@ -78,14 +100,7 @@ class Parser:
             maximum = prop.max
 
             try:
-                normalized = token
-                if prop.names:
-                    names = prop.names
-                    normalized = re.sub(
-                        r'[A-Za-z]+',
-                        lambda m: str(names.get(m.group(0).upper(), m.group(0))),
-                        token,
-                    )
+                normalized = _substitute_names(token, prop.names) if prop.names else token
                 rule = next(filter(lambda rule: rule.match(normalized), self.rules))
                 values = rule.parse(normalized, minimum, maximum)
                 if prop.aliases:
@@ -93,5 +108,5 @@ class Parser:
                     values = sorted({aliases.get(v, v) for v in values})
                 entry[label] = values
             except RuntimeError as e:
-                raise RuntimeError('error while parsing `{}` with value `{}` and position `{}`, {}'.format(label, token, index, e))
+                raise RuntimeError(f'error while parsing `{label}` with value `{token}` and position `{index}`, {e}')
         return entry

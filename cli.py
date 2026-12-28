@@ -32,7 +32,7 @@ def main(argv=None):
         pretty_print(entry)
         return 0
     except RuntimeError as e:
-        print("unable to parse the expression {} an error was thrown by the parser\n{}".format(expression, e), file=sys.stderr)
+        print(f"unable to parse the expression {expression} an error was thrown by the parser\n{e}", file=sys.stderr)
         return 1
 
 

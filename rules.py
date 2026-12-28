@@ -28,9 +28,9 @@ class StepRule(BaseRule):
         else:
             base = int(base_expr)
             if base > maximum:
-                raise RuntimeError('invalid value `{}` cannot be greater than the maximum allowed value `{}`'.format(base, maximum))
+                raise RuntimeError(f'invalid value `{base}` cannot be greater than the maximum allowed value `{maximum}`')
             if base < minimum:
-                raise RuntimeError('invalid value `{}` cannot be less than the minimum allowed value `{}`'.format(base, minimum))
+                raise RuntimeError(f'invalid value `{base}` cannot be less than the minimum allowed value `{minimum}`')
 
         if step == 0:
             raise RuntimeError('invalid expression, the step cannot be zero')
@@ -49,7 +49,7 @@ class ListRule(BaseRule):
         values = []
         for part in expression.split(','):
             if not part:
-                raise RuntimeError('invalid list expression `{}` contains an empty element'.format(expression))
+                raise RuntimeError(f'invalid list expression `{expression}` contains an empty element')
             rule = next(filter(lambda r: r.match(part), sub_rules))
             values.extend(rule.parse(part, minimum, maximum))
         return sorted(set(values))
@@ -72,10 +72,10 @@ class LiteralRule(BaseRule):
     def parse(self, expression: str, minimum: int, maximum: int) -> list[int]:
         value = int(expression)
         if value > maximum:
-            raise RuntimeError("invalid value `{}` cannot be greater than the maximum allowed value `{}`".format(value, maximum))
+            raise RuntimeError(f"invalid value `{value}` cannot be greater than the maximum allowed value `{maximum}`")
 
         if value < minimum:
-            raise RuntimeError("invalid value `{}` cannot be less than the minimum allowed value `{}`".format(value, minimum))
+            raise RuntimeError(f"invalid value `{value}` cannot be less than the minimum allowed value `{minimum}`")
         return [value]
 
 
@@ -94,11 +94,11 @@ class RangeRule(BaseRule):
         if step == 0:
             raise RuntimeError('invalid expression, the step cannot be zero')
         if start > end:
-            raise RuntimeError('invalid expression beginning of the range {} is greater than the end of the range {}'.format(start, end))
+            raise RuntimeError(f'invalid expression beginning of the range {start} is greater than the end of the range {end}')
         if start < minimum:
-            raise RuntimeError('invalid expression beginning of the range {} is less than the minimum allowed value {}'.format(start, minimum))
+            raise RuntimeError(f'invalid expression beginning of the range {start} is less than the minimum allowed value {minimum}')
         if end > maximum:
-            raise RuntimeError('invalid expression end of the range {} is greater than the maximum allowed value {}'.format(end, maximum))
+            raise RuntimeError(f'invalid expression end of the range {end} is greater than the maximum allowed value {maximum}')
         return [v for v in range(start, end + 1, step)]
 
 
@@ -107,4 +107,4 @@ class DefaultRule(BaseRule):
         return True
 
     def parse(self, expression: str, minimum: int, maximum: int) -> list[int]:
-        raise RuntimeError('none of the rules were matched for expression {}'.format(expression))
+        raise RuntimeError(f'none of the rules were matched for expression {expression}')

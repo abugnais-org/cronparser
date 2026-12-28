@@ -265,7 +265,7 @@ class ParserTest(unittest.TestCase):
         }
         for macro, (minute, hour, dom, month, dow) in expected.items():
             with self.subTest(macro=macro):
-                result = self.parser.parse('{} echo   hi'.format(macro))
+                result = self.parser.parse(f'{macro} echo   hi')
                 self.assertEqual(result['minute'], minute)
                 self.assertEqual(result['hour'], hour)
                 self.assertEqual(result['day of month'], dom)
