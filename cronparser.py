@@ -14,6 +14,17 @@ DAY_OF_WEEK_NAMES = {
 }
 
 
+MACROS = {
+    '@yearly': '0 0 1 1 *',
+    '@annually': '0 0 1 1 *',
+    '@monthly': '0 0 1 * *',
+    '@weekly': '0 0 * * 0',
+    '@daily': '0 0 * * *',
+    '@midnight': '0 0 * * *',
+    '@hourly': '0 * * * *',
+}
+
+
 class Parser(object):
     rules = [LiteralRule(), WildCardRule(), StepRule(), RangeRule(), ListRule(), DefaultRule()]
 
@@ -31,7 +42,17 @@ class Parser(object):
         if not isinstance(expression, str):
             raise RuntimeError("expression must be a string!")
 
-        tokens = re.split(r"\s+", expression.strip(), maxsplit=5)
+        stripped = expression.strip()
+        if stripped.startswith('@'):
+            parts = re.split(r"\s+", stripped, maxsplit=1)
+            if len(parts) < 2:
+                raise RuntimeError("invalid expression '{}' it needs to include a command".format(expression))
+            macro = parts[0].lower()
+            if macro not in MACROS:
+                raise RuntimeError("unknown cron macro '{}'".format(parts[0]))
+            return self.parse("{} {}".format(MACROS[macro], parts[1]))
+
+        tokens = re.split(r"\s+", stripped, maxsplit=5)
 
         if len(tokens) < 6:
             raise RuntimeError("invalid expression '{}' it needs to have at least 6 space separated values".format(expression))

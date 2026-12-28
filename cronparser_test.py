@@ -253,6 +253,29 @@ class ParserTest(unittest.TestCase):
             with self.subTest(expr=expr):
                 self.assertRaises(RuntimeError, self.parser.parse, expr)
 
+    def test_predefined_macros(self):
+        expected = {
+            '@yearly': ([0], [0], [1], [1], list(range(7))),
+            '@annually': ([0], [0], [1], [1], list(range(7))),
+            '@monthly': ([0], [0], [1], list(range(1, 13)), list(range(7))),
+            '@weekly': ([0], [0], list(range(1, 32)), list(range(1, 13)), [0]),
+            '@daily': ([0], [0], list(range(1, 32)), list(range(1, 13)), list(range(7))),
+            '@midnight': ([0], [0], list(range(1, 32)), list(range(1, 13)), list(range(7))),
+            '@hourly': ([0], list(range(24)), list(range(1, 32)), list(range(1, 13)), list(range(7))),
+        }
+        for macro, (minute, hour, dom, month, dow) in expected.items():
+            with self.subTest(macro=macro):
+                result = self.parser.parse('{} echo   hi'.format(macro))
+                self.assertEqual(result['minute'], minute)
+                self.assertEqual(result['hour'], hour)
+                self.assertEqual(result['day of month'], dom)
+                self.assertEqual(result['month'], month)
+                self.assertEqual(result['day of week'], dow)
+                self.assertEqual(result['command'], 'echo   hi')
+        self.assertEqual(self.parser.parse('@DAILY /cmd')['hour'], [0])
+        self.assertRaises(RuntimeError, self.parser.parse, '@daily')
+        self.assertRaises(RuntimeError, self.parser.parse, '@unknown /cmd')
+
 
 if __name__ == '__main__':
     unittest.main()
