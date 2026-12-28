@@ -29,6 +29,18 @@ class CliTest(unittest.TestCase):
         self.assertEqual(stdout.getvalue(), '')
         self.assertIn('unable to parse', stderr.getvalue())
 
+    def test_single_quoted_expression_argument(self):
+        with patch('sys.stdout', new=io.StringIO()) as stdout:
+            exit_code = cli.main(['*/15 0 1,15 * 1-5 /usr/bin/find'])
+        output = stdout.getvalue()
+        self.assertEqual(exit_code, 0)
+        self.assertIn('minute       0 15 30 45', output)
+        self.assertIn('hour         0', output)
+        self.assertIn('day of month 1 15', output)
+        self.assertIn('month        1 2 3 4 5 6 7 8 9 10 11 12', output)
+        self.assertIn('day of week  1 2 3 4 5', output)
+        self.assertIn('command      /usr/bin/find', output)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -276,6 +276,15 @@ class ParserTest(unittest.TestCase):
         self.assertRaises(RuntimeError, self.parser.parse, '@daily')
         self.assertRaises(RuntimeError, self.parser.parse, '@unknown /cmd')
 
+    def test_boundary_edge_cases(self):
+        from rules import WildCardRule
+        self.assertEqual(self.parser.parse('5-5 * * * * /cmd')['minute'], [5])
+        self.assertEqual(self.parser.parse('59/5 * * * * /cmd')['minute'], [59])
+        self.assertEqual(self.parser.parse('0/15 * * * * /cmd')['minute'], [0, 15, 30, 45])
+        self.assertTrue(WildCardRule().match('*'))
+        self.assertFalse(WildCardRule().match('*/5'))
+        self.assertEqual(WildCardRule().parse('*', 1, 3), [1, 2, 3])
+
 
 if __name__ == '__main__':
     unittest.main()
