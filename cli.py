@@ -21,6 +21,8 @@ def pretty_print(entry):
 def main(argv=None):
     if argv is None:
         argv = sys.argv[1:]
+    quiet = '--quiet' in argv
+    argv = [arg for arg in argv if arg != '--quiet']
     if len(argv) < 1:
         print("you need to pass a crontab expression as a first parameter", file=sys.stderr)
         return 1
@@ -29,7 +31,8 @@ def main(argv=None):
 
     try:
         entry = Parser().parse(expression)
-        pretty_print(entry)
+        if not quiet:
+            pretty_print(entry)
         return 0
     except RuntimeError as e:
         print(f"unable to parse the expression {expression} an error was thrown by the parser\n{e}", file=sys.stderr)

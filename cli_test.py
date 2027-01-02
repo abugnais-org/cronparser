@@ -29,6 +29,12 @@ class CliTest(unittest.TestCase):
         self.assertEqual(stdout.getvalue(), '')
         self.assertIn('unable to parse', stderr.getvalue())
 
+    def test_quiet_flag_suppresses_output(self):
+        with patch('sys.stdout', new=io.StringIO()) as stdout:
+            exit_code = cli.main(['--quiet', '*/15', '0', '1,15', '*', '1-5', '/usr/bin/find'])
+        self.assertEqual(exit_code, 0)
+        self.assertEqual(stdout.getvalue(), '')
+
     def test_single_quoted_expression_argument(self):
         with patch('sys.stdout', new=io.StringIO()) as stdout:
             exit_code = cli.main(['*/15 0 1,15 * 1-5 /usr/bin/find'])
