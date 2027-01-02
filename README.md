@@ -36,7 +36,7 @@ Pass `--quiet` to suppress the expanded fields (useful for checking whether an e
 cronparser --quiet "*/15 0 1,15 * 1-5 /usr/bin/find"
 ```
 
-Pass `--json` to print the parsed fields as JSON:
+Pass `--json` to print the parsed fields as JSON (the output includes the `command` field):
 ```bash
 cronparser --json "*/15 0 1,15 * 1-5 /usr/bin/find"
 ```
