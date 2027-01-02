@@ -1,5 +1,6 @@
 #!/usr/bin/python3
 
+import json
 import sys
 
 from cronparser import Parser
@@ -23,11 +24,18 @@ def main(argv=None):
         argv = sys.argv[1:]
     args = list(argv)
     quiet = False
-    while args and args[0] == '--quiet':
-        quiet = True
+    as_json = False
+    while args and args[0] in ('--quiet', '--json'):
+        if args[0] == '--quiet':
+            quiet = True
+        else:
+            as_json = True
         args.pop(0)
     if args and args[0] == '--':
         args.pop(0)
+    if quiet and as_json:
+        print("--quiet and --json cannot be used together", file=sys.stderr)
+        return 1
     if len(args) < 1:
         print("you need to pass a crontab expression as a first parameter", file=sys.stderr)
         return 1
@@ -36,7 +44,9 @@ def main(argv=None):
 
     try:
         entry = Parser().parse(expression)
-        if not quiet:
+        if as_json:
+            print(json.dumps(entry))
+        elif not quiet:
             pretty_print(entry)
         return 0
     except RuntimeError as e:
