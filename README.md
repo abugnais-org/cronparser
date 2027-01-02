@@ -31,6 +31,11 @@ cronparser "*/15 0 1,15 * 1-5 /usr/bin/find"
 python3 cli.py "*/15 0 1,15 * 1-5 /usr/bin/find"
 ```
 
+Pass `--quiet` to suppress the expanded fields (useful for checking whether an expression is valid):
+```bash
+cronparser --quiet "*/15 0 1,15 * 1-5 /usr/bin/find"
+```
+
 Example output:
 ```
 minute       0 15 30 45
