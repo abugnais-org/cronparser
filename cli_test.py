@@ -60,6 +60,14 @@ class CliTest(unittest.TestCase):
         self.assertEqual(exit_code, 1)
         self.assertEqual(stdout.getvalue(), '')
 
+    def test_quiet_and_json_together_is_rejected(self):
+        with patch('sys.stdout', new=io.StringIO()) as stdout, patch('sys.stderr', new=io.StringIO()) as stderr:
+            exit_code = cli.main(['--quiet', '--json', '*/15', '0', '1,15', '*', '1-5', '/usr/bin/find'])
+        self.assertEqual(exit_code, 1)
+        self.assertEqual(stdout.getvalue(), '')
+        self.assertIn('--quiet', stderr.getvalue())
+        self.assertIn('--json', stderr.getvalue())
+
     def test_double_dash_ends_leading_options(self):
         with patch('sys.stdout', new=io.StringIO()) as stdout:
             exit_code = cli.main(['--quiet', '--', '*/15', '0', '1,15', '*', '1-5', '/usr/bin/find'])

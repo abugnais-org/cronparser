@@ -33,6 +33,9 @@ def main(argv=None):
         args.pop(0)
     if args and args[0] == '--':
         args.pop(0)
+    if quiet and as_json:
+        print("--quiet and --json cannot be used together", file=sys.stderr)
+        return 1
     if len(args) < 1:
         print("you need to pass a crontab expression as a first parameter", file=sys.stderr)
         return 1
