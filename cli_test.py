@@ -29,6 +29,26 @@ class CliTest(unittest.TestCase):
         self.assertEqual(stdout.getvalue(), '')
         self.assertIn('unable to parse', stderr.getvalue())
 
+    def test_command_containing_quiet_token_is_preserved(self):
+        with patch('sys.stdout', new=io.StringIO()) as stdout:
+            exit_code = cli.main(['*/15', '0', '1,15', '*', '1-5', '/usr/bin/curl', '--quiet', 'https://example.com'])
+        output = stdout.getvalue()
+        self.assertEqual(exit_code, 0)
+        self.assertIn('command      /usr/bin/curl --quiet https://example.com', output)
+
+    def test_double_dash_ends_leading_options(self):
+        with patch('sys.stdout', new=io.StringIO()) as stdout:
+            exit_code = cli.main(['--quiet', '--', '*/15', '0', '1,15', '*', '1-5', '/usr/bin/find'])
+        self.assertEqual(exit_code, 0)
+        self.assertEqual(stdout.getvalue(), '')
+
+    def test_invalid_expression_with_quiet_flag_prints_error(self):
+        with patch('sys.stdout', new=io.StringIO()) as stdout, patch('sys.stderr', new=io.StringIO()) as stderr:
+            exit_code = cli.main(['--quiet', '99', '0', '*', '*', '*', '/test'])
+        self.assertEqual(exit_code, 1)
+        self.assertEqual(stdout.getvalue(), '')
+        self.assertIn('unable to parse', stderr.getvalue())
+
     def test_quiet_flag_suppresses_output(self):
         with patch('sys.stdout', new=io.StringIO()) as stdout:
             exit_code = cli.main(['--quiet', '*/15', '0', '1,15', '*', '1-5', '/usr/bin/find'])
