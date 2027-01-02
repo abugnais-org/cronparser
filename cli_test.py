@@ -1,4 +1,5 @@
 import io
+import json
 import unittest
 from unittest.mock import patch
 
@@ -28,6 +29,14 @@ class CliTest(unittest.TestCase):
         self.assertEqual(exit_code, 1)
         self.assertEqual(stdout.getvalue(), '')
         self.assertIn('unable to parse', stderr.getvalue())
+
+    def test_json_flag_prints_entry_as_json(self):
+        with patch('sys.stdout', new=io.StringIO()) as stdout:
+            exit_code = cli.main(['--json', '*/15', '0', '1,15', '*', '1-5', '/usr/bin/find'])
+        self.assertEqual(exit_code, 0)
+        entry = json.loads(stdout.getvalue())
+        self.assertEqual(entry['minute'], [0, 15, 30, 45])
+        self.assertEqual(entry['command'], '/usr/bin/find')
 
     def test_command_containing_quiet_token_is_preserved(self):
         with patch('sys.stdout', new=io.StringIO()) as stdout:

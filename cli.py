@@ -1,5 +1,6 @@
 #!/usr/bin/python3
 
+import json
 import sys
 
 from cronparser import Parser
@@ -23,8 +24,11 @@ def main(argv=None):
         argv = sys.argv[1:]
     args = list(argv)
     quiet = False
+    as_json = '--json' in args
     while args and args[0] == '--quiet':
         quiet = True
+        args.pop(0)
+    if args and args[0] == '--json':
         args.pop(0)
     if args and args[0] == '--':
         args.pop(0)
@@ -36,7 +40,9 @@ def main(argv=None):
 
     try:
         entry = Parser().parse(expression)
-        if not quiet:
+        if as_json:
+            print(json.dumps(entry))
+        elif not quiet:
             pretty_print(entry)
         return 0
     except RuntimeError as e:
