@@ -45,6 +45,21 @@ class CliTest(unittest.TestCase):
         self.assertEqual(exit_code, 0)
         self.assertIn('command      /usr/bin/curl --quiet https://example.com', output)
 
+    def test_command_containing_json_token_is_preserved(self):
+        with patch('sys.stdout', new=io.StringIO()) as stdout:
+            exit_code = cli.main(['*/15', '0', '1,15', '*', '1-5', '/usr/bin/curl', '--json', 'https://example.com'])
+        output = stdout.getvalue()
+        self.assertEqual(exit_code, 0)
+        self.assertIn('command      /usr/bin/curl --json https://example.com', output)
+        with self.assertRaises(json.JSONDecodeError):
+            json.loads(output)
+
+    def test_json_flag_after_double_dash_is_not_treated_as_option(self):
+        with patch('sys.stdout', new=io.StringIO()) as stdout, patch('sys.stderr', new=io.StringIO()):
+            exit_code = cli.main(['--', '--json', '0', '*', '*', '*', '/usr/bin/find'])
+        self.assertEqual(exit_code, 1)
+        self.assertEqual(stdout.getvalue(), '')
+
     def test_double_dash_ends_leading_options(self):
         with patch('sys.stdout', new=io.StringIO()) as stdout:
             exit_code = cli.main(['--quiet', '--', '*/15', '0', '1,15', '*', '1-5', '/usr/bin/find'])

@@ -24,11 +24,12 @@ def main(argv=None):
         argv = sys.argv[1:]
     args = list(argv)
     quiet = False
-    as_json = '--json' in args
-    while args and args[0] == '--quiet':
-        quiet = True
-        args.pop(0)
-    if args and args[0] == '--json':
+    as_json = False
+    while args and args[0] in ('--quiet', '--json'):
+        if args[0] == '--quiet':
+            quiet = True
+        else:
+            as_json = True
         args.pop(0)
     if args and args[0] == '--':
         args.pop(0)
